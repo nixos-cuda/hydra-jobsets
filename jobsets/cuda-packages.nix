@@ -10,12 +10,7 @@
 
   # The nixpkgs instance
   nixpkgs,
-
-  # https://github.com/ConnorBaker/nix-nixpkgs-review, which evaluates Nixpkgs and compares the results
-  nixNixpkgsReview,
-  # The Nix evaluator nixNixpkgsReview's evaluations run with (a `build` input: the tools jobset's iets, for the system
-  # Hydra evaluates on)
-  iets,
+  iets ? null,
   ...
 }@args:
 
@@ -40,14 +35,7 @@ let
   # STEP 2: The attribute paths enabling cudaSupport adds, changes or fixes, per system
   ##########################################################
 
-  reports = import ./reports.nix {
-    inherit
-      nixpkgs
-      nixNixpkgsReview
-      iets
-      currentSystem
-      ;
-  };
+  reports = import ./reports.nix { inherit nixpkgs currentSystem iets; };
   changedOn =
     system:
     reports.cudaSensitive (reports.report "noCuda-${system}" nixpkgs system false) (

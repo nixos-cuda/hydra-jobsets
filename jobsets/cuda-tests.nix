@@ -10,12 +10,7 @@
 
   # The nixpkgs instance
   nixpkgs,
-
-  # https://github.com/ConnorBaker/nix-nixpkgs-review, which evaluates Nixpkgs and its tests
-  nixNixpkgsReview,
-  # The Nix evaluator nixNixpkgsReview's evaluations run with (a `build` input: the tools jobset's iets, for the system
-  # Hydra evaluates on)
-  iets,
+  iets ? null,
   ...
 }@args:
 
@@ -40,22 +35,14 @@ let
   # STEP 2: Find the GPU checks
   ##########################################################
 
-  # Used for simple IFDs
-  pkgs = import nixpkgs {
-    system = currentSystem;
-    config = { };
-    overlays = [ ];
-  };
-
-  # mkReport evaluates Nixpkgs in a derivation (read with import-from-derivation), as one JSON line per job; mkJobs
-  # compares two (see nix-nixpkgs-review's lib.nix).
-  nixNixpkgsReviewLib = pkgs.callPackage "${nixNixpkgsReview}/lib.nix" { inherit iets; };
+  reports = import ./reports.nix { inherit nixpkgs currentSystem iets; };
+  inherit (reports) pkgs;
 
   # Test discovery follows the documented Nixpkgs CUDA testing convention (doc/languages-frameworks/cuda.section.md):
   # tests live in `passthru.tests` -- CUDA-specific ones nested, e.g. `tests.cuda.<name>` -- or are a `gpuCheck`, and
   # carry `requiredSystemFeatures = [ "cuda" ]` so they only run on machines exposing a CUDA-capable GPU. Discovery is
   # therefore capability-based: any such test is picked up, whatever it is named, but only within
-  # nix-nixpkgs-review's walk of the tests (`passthru.tests` up to three attribute sets deep, and no NixOS tests).
+  # the report's walk of the tests (`passthru.tests` up to three attribute sets deep, and no NixOS tests).
   # Tests requiring `rocm` are skipped: they need an AMD GPU, which the CUDA builders do not have. A `gpuCheck` that
   # fails to evaluate is a job too, so Hydra shows its error.
   #
@@ -72,20 +59,7 @@ let
   gpuChecks = lib.concatMap (
     system:
     let
-      report = nixNixpkgsReviewLib.mkReport {
-        label = "tests-cuda-${system}";
-        tree = nixpkgs;
-        evalSystem = system;
-        withCUDA = true;
-        tests = true;
-        skipTests = {
-          dotnetCorePackages = true;
-          azure-cli-extensions = true;
-        };
-        maxMemorySize = 2048;
-        apply = "drv: { requiredSystemFeatures = drv.requiredSystemFeatures or [ ]; }";
-        nixpkgsArgs = ./gpu-report-args.nix;
-      };
+      report = reports.gpuReport nixpkgs system;
     in
     lib.importJSON (
       pkgs.runCommand "gpu-checks-${system}" { nativeBuildInputs = [ pkgs.jq ]; } ''

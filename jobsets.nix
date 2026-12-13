@@ -18,19 +18,6 @@ let
     "26.11" = "nixos-26.11-small";
   };
 
-  # What the jobsets that evaluate Nixpkgs with nix-nixpkgs-review take: its library, and iets, the evaluator its
-  # reports run, built by the `tools` jobset for the system Hydra evaluates on.
-  nixNixpkgsReviewInputs = {
-    nixNixpkgsReview = {
-      type = "git";
-      value = "https://github.com/ConnorBaker/nix-nixpkgs-review";
-    };
-    iets = {
-      type = "build";
-      value = "nixos-cuda:tools:iets.x86_64-linux";
-    };
-  };
-
   mkJobset =
     {
       nixpkgsRelease,
@@ -67,19 +54,16 @@ let
         description = "Run GPU Tests";
         definitionFile = "cuda-tests.nix";
         nixpkgsRelease = "unstable";
-        extraInputs = nixNixpkgsReviewInputs;
       };
       "cuda-gpu-checks-26.05" = {
         description = "Run GPU Tests";
         definitionFile = "cuda-tests.nix";
         nixpkgsRelease = "26.05";
-        extraInputs = nixNixpkgsReviewInputs;
       };
       "cuda-gpu-checks-26.11" = {
         description = "Run GPU Tests";
         definitionFile = "cuda-tests.nix";
         nixpkgsRelease = "26.11";
-        extraInputs = nixNixpkgsReviewInputs;
       };
 
       # PACKAGES
@@ -87,19 +71,16 @@ let
         description = "All nixpkgs cudaSupport-sensitive packages";
         definitionFile = "cuda-packages.nix";
         nixpkgsRelease = "unstable";
-        extraInputs = nixNixpkgsReviewInputs;
       };
       "cuda-packages-26.05" = {
         description = "All nixpkgs cudaSupport-sensitive packages";
         definitionFile = "cuda-packages.nix";
         nixpkgsRelease = "26.05";
-        extraInputs = nixNixpkgsReviewInputs;
       };
       "cuda-packages-26.11" = {
         description = "All nixpkgs cudaSupport-sensitive packages";
         definitionFile = "cuda-packages.nix";
         nixpkgsRelease = "26.11";
-        extraInputs = nixNixpkgsReviewInputs;
       };
 
       # CHANNELS

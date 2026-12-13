@@ -1,4 +1,4 @@
-# Jobs Nixpkgs' release.nix and ci/eval/outpaths.nix add to the package set's (which nix-nixpkgs-review's reports walk),
+# Jobs Nixpkgs' release.nix and ci/eval/outpaths.nix add to the package set's (which the reports walk),
 # for the reports' `extraJobs` (so this file is copied to the store on its own): a function of the package set,
 # returning the jobs at their attribute paths in it.
 #

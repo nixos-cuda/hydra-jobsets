@@ -1,7 +1,7 @@
 # Hydra jobs for attribute paths of Nixpkgs, as Nixpkgs' release.nix makes them (and so as ci/eval listed them): through
 # release-lib, on each system the path is given for that the package's platforms (`meta.hydraPlatforms`, else
 # `meta.platforms`) allow. There is none for:
-# - a function: a report from nix-nixpkgs-review has what a function returns when called with its defaults (e.g.
+# - a function: an IETS report has what a function returns when called with its defaults (e.g.
 #   `wrapOBS`), as nix-eval-jobs does;
 # - a package with a problem of a kind Nixpkgs doesn't use internally (`removal`, `deprecated`), which ci/eval leaves
 #   out (ci/eval/pre-eval.nix).

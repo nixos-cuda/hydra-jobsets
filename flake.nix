@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable-small";
-    nixNixpkgsReview.url = "github:ConnorBaker/nix-nixpkgs-review";
+    iets.url = "github:numtide/iets/1e5aae36bbc046f0d4086df95aea6ef60da50c3a";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -19,14 +19,14 @@
       self,
       flake-parts,
       nixpkgs,
-      nixNixpkgsReview,
+      iets,
       ...
     }@inputs:
     let
       currentSystem = builtins.currentSystem or "x86_64-linux";
       reportJobsetArgs = {
-        inherit currentSystem nixpkgs nixNixpkgsReview;
-        iets = nixNixpkgsReview.hydraJobs.iets.${currentSystem};
+        inherit currentSystem nixpkgs;
+        iets = iets.packages.${currentSystem}.default;
       };
     in
     flake-parts.lib.mkFlake { inherit inputs; } {

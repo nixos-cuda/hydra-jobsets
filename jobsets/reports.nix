@@ -1,11 +1,7 @@
-# nix-nixpkgs-review's reports of Nixpkgs trees (each evaluated in a derivation, read with import-from-derivation), and
-# what changed between two, for the CUDA packages (./cuda-packages.nix) and PR (./nixpkgs-pr.nix) jobsets.
 {
-  # The trusted tree: its packages build the reports.
   nixpkgs,
-  nixNixpkgsReview,
-  iets,
   currentSystem,
+  iets ? null,
 }:
 let
   pkgs = import nixpkgs {
@@ -14,26 +10,92 @@ let
     overlays = [ ];
   };
   inherit (pkgs) lib;
-  nnr = pkgs.callPackage "${nixNixpkgsReview}/lib.nix" { inherit iets; };
+  evaluator = if iets == null then pkgs.callPackage ./iets.nix { } else iets;
+  reportSources = lib.fileset.toSource {
+    root = ./.;
+    fileset = lib.fileset.unions [
+      ./report-root.nix
+      ./report-tests.nix
+      ./release-extra-jobs.nix
+    ];
+  };
+
+  # The reports run inside build sandboxes. IETS can compute output paths
+  # without opening a Nix store, and the derivation records IETS as an input.
+  mkReport =
+    {
+      label,
+      tree,
+      system,
+      withCUDA,
+      tests ? false,
+    }:
+    pkgs.runCommand "report-${label}"
+      {
+        __structuredAttrs = true;
+        nativeBuildInputs = [ pkgs.jq ];
+        passthru = { inherit label; };
+        settings = {
+          inherit system withCUDA tests;
+          tree = "${tree}";
+          nixpkgsArgs = if tests then "${./gpu-report-args.nix}" else "${./report-args.nix}";
+        };
+      }
+      ''
+        env --ignore-environment HOME="$HOME" TMPDIR="$TMPDIR" IETS_PROGRESS=0 \
+          ${lib.getExe evaluator} eval-jobs --impure --no-instantiate --workers 8 \
+          --max-memory-size ${if tests then "2048" else "0"} \
+          ${lib.optionalString tests "--apply 'drv: { requiredSystemFeatures = drv.requiredSystemFeatures or [ ]; }'"} \
+          --expr "(import ${reportSources}/report-root.nix (builtins.fromJSON (builtins.readFile \"$NIX_ATTRS_JSON_FILE\")).settings)" \
+          > jobs.jsonl
+
+        jq --compact-output '
+          { attrPath: .attrPath[1:] }
+          + (
+            if .error then
+              { error: (.error | (split("\n") | map(select(test("^ *error: "))) | last | values | sub("^ *error: "; "")) // .) }
+            else
+              { outputs } + (if has("extraValue") then { extraValue } else {} end)
+            end
+          )
+        ' jobs.jsonl | LC_ALL=C sort --unique > "$out"
+      '';
 in
 rec {
   inherit pkgs;
 
-  # The packages of `tree` on `system`, evaluated as Nixpkgs' CI does (./report-args.nix), with the jobs release.nix
-  # adds (./release-extra-jobs.nix). A report depends only on its label, tree and settings, so it's built once.
   report =
     label: tree: system: withCUDA:
-    nnr.mkReport {
-      inherit label tree withCUDA;
-      evalSystem = system;
-      nixpkgsArgs = ./report-args.nix;
-      extraJobs = ./release-extra-jobs.nix;
+    mkReport {
+      inherit
+        label
+        tree
+        system
+        withCUDA
+        ;
     };
 
-  # mkJobs' comparison of two reports: diff.json, and changed.json (the paths added, changed or fixed).
-  compare = pre: post: nnr.mkJobs { inherit pre post; };
-  changed = comparison: lib.importJSON "${comparison}/changed.json";
+  gpuReport =
+    tree: system:
+    mkReport {
+      inherit tree system;
+      label = "tests-cuda-${system}";
+      withCUDA = true;
+      tests = true;
+    };
 
-  # The paths enabling cudaSupport adds, changes or fixes, given a tree's reports without and with it.
+  compare =
+    pre: post:
+    pkgs.runCommand "jobs-${pre.label}-${post.label}" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      mkdir "$out"
+      # Equal report lines do not affect the diff.
+      LC_ALL=C comm -23 ${pre} ${post} > pre.jsonl
+      LC_ALL=C comm -13 ${pre} ${post} > post.jsonl
+      jq --compact-output --null-input --slurpfile pre pre.jsonl --slurpfile post post.jsonl \
+        --from-file ${./report-diff.jq} > "$out/diff.json"
+      jq --compact-output '.added + .changed + .fixed | sort' "$out/diff.json" > "$out/changed.json"
+    '';
+
+  changed = comparison: lib.importJSON "${comparison}/changed.json";
   cudaSensitive = noCuda: cuda: changed (compare noCuda cuda);
 }

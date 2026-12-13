@@ -1,6 +1,6 @@
 # Jobset that will be triggered on every PR in Nixpkgs.
 # We receive 2 Nixpkgs variants: one from target branch (e.g. master), another from the result of merging PR into it.
-# We evaluate 4 versions of Nixpkgs per system (with nix-nixpkgs-review):
+# We evaluate 4 versions of Nixpkgs per system (with IETS):
 # - target branch with and without cudaSupport
 # - merge commit with and without cudaSupport
 # Then we build packages changed by this PR:
@@ -25,11 +25,6 @@
   nixpkgs,
   targetBranch ? "master",
 
-  # https://github.com/ConnorBaker/nix-nixpkgs-review, which evaluates Nixpkgs and compares the results
-  nixNixpkgsReview,
-  # The Nix evaluator nixNixpkgsReview's evaluations run with (a `build` input: the tools jobset's iets, for the system
-  # Hydra evaluates on)
-  iets,
   ...
 }@args:
 
@@ -65,14 +60,7 @@ let
   supportedSystemsWithCuda = lib.filter supportsCuda supportedSystems;
 
   # The target branch's reports (head) are shared by every PR with the same target branch commit.
-  reports = import ./reports.nix {
-    inherit
-      nixpkgs
-      nixNixpkgsReview
-      iets
-      currentSystem
-      ;
-  };
+  reports = import ./reports.nix { inherit nixpkgs currentSystem; };
   inherit (reports) pkgs;
   reportsOn =
     system: withCUDA:

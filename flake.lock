@@ -51,27 +51,6 @@
         "type": "github"
       }
     },
-    "flake-parts_2": {
-      "inputs": {
-        "nixpkgs-lib": [
-          "nixNixpkgsReview",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1790898470,
-        "narHash": "sha256-zTwuwezD0w3hpga6a6P8emidzAZFyWqlNeRBlpWOOl8=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "024633cd702b10285db5cb19b40ad48d2399ba60",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
-      }
-    },
     "git-hooks-nix": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -131,30 +110,7 @@
       "original": {
         "owner": "numtide",
         "repo": "iets",
-        "type": "github"
-      }
-    },
-    "nixNixpkgsReview": {
-      "inputs": {
-        "flake-parts": "flake-parts_2",
-        "iets": "iets",
-        "nixpkgs": [
-          "nixNixpkgsReview",
-          "iets",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797205339,
-        "narHash": "sha256-5iEpLf1vWHPFifk8YBG82MmRmdutVqffE77YiCQFpDM=",
-        "owner": "ConnorBaker",
-        "repo": "nix-nixpkgs-review",
-        "rev": "de91af33f9d319e3811d0b5ebaccbe9ea72a79fd",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ConnorBaker",
-        "repo": "nix-nixpkgs-review",
+        "rev": "1e5aae36bbc046f0d4086df95aea6ef60da50c3a",
         "type": "github"
       }
     },
@@ -194,7 +150,7 @@
       "inputs": {
         "flake-parts": "flake-parts",
         "git-hooks-nix": "git-hooks-nix",
-        "nixNixpkgsReview": "nixNixpkgsReview",
+        "iets": "iets",
         "nixpkgs": "nixpkgs_2"
       }
     }
