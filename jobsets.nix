@@ -19,7 +19,7 @@ let
   };
 
   # What the jobsets that evaluate Nixpkgs with nix-nixpkgs-review take: its library, and iets, the evaluator its
-  # reports run, built by the `tools` jobset below for the system Hydra evaluates on.
+  # reports run, built by the `tools` jobset for the system Hydra evaluates on.
   nixNixpkgsReviewInputs = {
     nixNixpkgsReview = {
       type = "git";
@@ -61,17 +61,7 @@ let
     };
 
   projects = {
-    nixos-cuda = {
-      # Builds iets, the Nix evaluator the jobsets evaluate Nixpkgs with (through nix-nixpkgs-review), as the `iets`
-      # build input of those above and of the nixpkgs PR jobsets (see the nixos-cuda/infra hydra-github-app template).
-      tools = defaults // {
-        description = "Tools used by other jobsets";
-        type = 1;
-        flake = "github:ConnorBaker/nix-nixpkgs-review";
-        inputs = { };
-      };
-    }
-    // builtins.mapAttrs (_: mkJobset) {
+    nixos-cuda = builtins.mapAttrs (_: mkJobset) {
       # GPU CHECKS
       cuda-gpu-checks-unstable = {
         description = "Run GPU Tests";
@@ -89,6 +79,7 @@ let
         description = "Run GPU Tests";
         definitionFile = "cuda-tests.nix";
         nixpkgsRelease = "26.11";
+        extraInputs = nixNixpkgsReviewInputs;
       };
 
       # PACKAGES
@@ -108,6 +99,7 @@ let
         description = "All nixpkgs cudaSupport-sensitive packages";
         definitionFile = "cuda-packages.nix";
         nixpkgsRelease = "26.11";
+        extraInputs = nixNixpkgsReviewInputs;
       };
 
       # CHANNELS
