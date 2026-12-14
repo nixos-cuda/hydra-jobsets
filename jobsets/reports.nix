@@ -15,7 +15,6 @@ let
     root = ./.;
     fileset = lib.fileset.unions [
       ./report-root.nix
-      ./report-tests.nix
       ./release-extra-jobs.nix
     ];
   };
@@ -28,7 +27,6 @@ let
       tree,
       system,
       withCUDA,
-      tests ? false,
     }:
     pkgs.runCommand "report-${label}"
       {
@@ -36,16 +34,15 @@ let
         nativeBuildInputs = [ pkgs.jq ];
         passthru = { inherit label; };
         settings = {
-          inherit system withCUDA tests;
+          inherit system withCUDA;
           tree = "${tree}";
-          nixpkgsArgs = if tests then "${./gpu-report-args.nix}" else "${./report-args.nix}";
+          nixpkgsArgs = "${./report-args.nix}";
         };
       }
       ''
         env --ignore-environment HOME="$HOME" TMPDIR="$TMPDIR" IETS_PROGRESS=0 \
           ${lib.getExe evaluator} eval-jobs --impure --no-instantiate --workers 8 \
-          --max-memory-size ${if tests then "2048" else "0"} \
-          ${lib.optionalString tests "--apply 'drv: { requiredSystemFeatures = drv.requiredSystemFeatures or [ ]; }'"} \
+          --max-memory-size 0 \
           --expr "(import ${reportSources}/report-root.nix (builtins.fromJSON (builtins.readFile \"$NIX_ATTRS_JSON_FILE\")).settings)" \
           > jobs.jsonl
 
@@ -55,7 +52,7 @@ let
             if .error then
               { error: (.error | (split("\n") | map(select(test("^ *error: "))) | last | values | sub("^ *error: "; "")) // .) }
             else
-              { outputs } + (if has("extraValue") then { extraValue } else {} end)
+              { outputs }
             end
           )
         ' jobs.jsonl | LC_ALL=C sort --unique > "$out"
@@ -73,15 +70,6 @@ rec {
         system
         withCUDA
         ;
-    };
-
-  gpuReport =
-    tree: system:
-    mkReport {
-      inherit tree system;
-      label = "tests-cuda-${system}";
-      withCUDA = true;
-      tests = true;
     };
 
   compare =

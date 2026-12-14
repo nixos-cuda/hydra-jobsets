@@ -2,7 +2,6 @@
   tree,
   system,
   withCUDA,
-  tests,
   nixpkgsArgs,
 }:
 let
@@ -13,19 +12,7 @@ in
   packages = pkgs // {
     recurseForDerivations = true;
   };
+  extra = import ./release-extra-jobs.nix pkgs // {
+    recurseForDerivations = true;
+  };
 }
-// (
-  if tests then
-    import ./report-tests.nix {
-      skipTests = {
-        dotnetCorePackages = true;
-        azure-cli-extensions = true;
-      };
-    } pkgs
-  else
-    {
-      extra = import ./release-extra-jobs.nix pkgs // {
-        recurseForDerivations = true;
-      };
-    }
-)

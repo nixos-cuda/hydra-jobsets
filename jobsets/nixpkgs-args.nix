@@ -1,6 +1,5 @@
-# The arguments the CUDA packages (./cuda-packages.nix), GPU checks (./cuda-tests.nix) and channel (./cuda-channel)
-# jobsets import Nixpkgs with for their jobs, through release-lib. Their reports use ./report-args.nix and
-# ./gpu-report-args.nix.
+# The arguments the CUDA package and channel jobsets use to import Nixpkgs
+# through release-lib. Package reports use ./report-args.nix.
 { withCUDA, ... }:
 {
   config = {
