@@ -33,6 +33,23 @@ rec {
       extraJobs = ./release-extra-jobs.nix;
     };
 
+  gpuReport =
+    tree: system:
+    review.mkReport {
+      inherit tree;
+      label = "tests-cuda-${system}";
+      evalSystem = system;
+      nixpkgsArgs = ./gpu-report-args.nix;
+      withCUDA = true;
+      tests = true;
+      skipTests = {
+        dotnetCorePackages = true;
+        azure-cli-extensions = true;
+      };
+      apply = "drv: { requiredSystemFeatures = drv.requiredSystemFeatures or [ ]; }";
+      maxMemorySize = 2048;
+    };
+
   compare = pre: post: review.mkJobs { inherit pre post; };
   changed = comparison: lib.importJSON "${comparison}/changed.json";
   cudaSensitive = noCuda: cuda: changed (compare noCuda cuda);
