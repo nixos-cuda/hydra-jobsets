@@ -43,7 +43,7 @@
 
       flake.jobsets = {
         cuda-packages = import ./jobsets/cuda-packages.nix reportJobsetArgs;
-        cuda-tests = import ./jobsets/cuda-tests.nix { inherit nixpkgs; };
+        cuda-tests = import ./jobsets/cuda-tests.nix reportJobsetArgs;
         cuda-channel = import ./jobsets/cuda-channel/default.nix {
           inherit nixpkgs;
           channelName = "nixos-unstable-cuda";

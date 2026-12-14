@@ -45,6 +45,8 @@ The [`nixos-cuda` project](https://hydra.nixos-cuda.org/project/nixos-cuda) on H
   Tests are discovered by their system features, whatever they are named:\
   nested under `passthru.tests` (e.g. `tests.cuda.<name>`, `tests.<name>.gpuCheck`)\
   or as a top-level `passthru.gpuCheck`.\
+  The tests are found by an evaluation of nixpkgs and its tests with
+  [IETS](https://github.com/numtide/iets).\
   Tests requiring the `rocm` system feature are skipped: they need an AMD GPU.
 - **Purpose:** Ensure packages are properly tested on physical hardware.
   Simply building a package with `cudaSupport` does not guarantee correct
