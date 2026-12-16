@@ -43,9 +43,7 @@ let
     # LLM
     "llama-cpp"
     "ollama"
-    # vllm < 0.20.0 has known vulnerabilities
-    # TODO: re-enable when possible
-    #"python3Packages.vllm"
+    # "vllm" re-enabled on nixos-unstable-cuda only for now
 
     # Python / CUDA
     "python3Packages.cuda-bindings"
@@ -96,6 +94,9 @@ in
     # Python / Misc
     "python3Packages.numba-cuda"
     (onlyx86 "python3Packages.numba-cuda.gpuCheck")
+
+    # LLM
+    "vllm"
   ];
   "nixos-26.11-cuda" = common ++ [
     # Other cudaPackages versions
