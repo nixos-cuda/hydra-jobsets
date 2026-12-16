@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable-small";
+    iets.url = "github:numtide/iets/1e5aae36bbc046f0d4086df95aea6ef60da50c3a";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -18,8 +19,16 @@
       self,
       flake-parts,
       nixpkgs,
+      iets,
       ...
     }@inputs:
+    let
+      currentSystem = builtins.currentSystem or "x86_64-linux";
+      reportJobsetArgs = {
+        inherit currentSystem nixpkgs;
+        iets = iets.packages.${currentSystem}.default;
+      };
+    in
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
         "x86_64-linux"
@@ -33,7 +42,7 @@
       ];
 
       flake.jobsets = {
-        cuda-packages = import ./jobsets/cuda-packages.nix { inherit nixpkgs; };
+        cuda-packages = import ./jobsets/cuda-packages.nix reportJobsetArgs;
         cuda-tests = import ./jobsets/cuda-tests.nix { inherit nixpkgs; };
         cuda-channel = import ./jobsets/cuda-channel/default.nix {
           inherit nixpkgs;
