@@ -29,7 +29,7 @@ let
   # Used for simple IFDs
   pkgs = import nixpkgs {
     system = currentSystem;
-    config = { };
+    config.allowAliases = false;
     overlays = [ ];
   };
 
@@ -43,7 +43,7 @@ let
   # Can't use allowInsecurePredicate because Nixpkgs ci/eval needs the config to be serializable to JSON
   patchInsecurePackages =
     nixpkgsTree:
-    pkgs.runCommand "patch-nixpkgs" { } ''
+    runCommandWithFeature "patch-nixpkgs" { } ''
       cp -r ${nixpkgsTree} $out
       substituteInPlace $out/pkgs/development/cuda-modules/packages/tensorrt.nix \
         --replace-warn '"CVE-2026-24188: OOB write"' '''
@@ -114,14 +114,19 @@ let
   # `false` to `true`
   ##########################################################
 
-  ciMerge = import "${nixpkgsMerge'}/ci" {
-    system = currentSystem;
-    nixpkgs = nixpkgsMerge';
+  runCommandWithFeature =
+    name: env:
+    pkgs.runCommand name (
+      env
+      // {
+        requiredSystemFeatures = env.requiredSystemFeatures or [ ] ++ [ "hydra-eval-ifd" ];
+      }
+    );
+  evalMerge = pkgs.callPackage "${nixpkgsMerge'}/ci/eval" {
+    runCommand = runCommandWithFeature;
   };
-
-  ciHead = import "${nixpkgs'}/ci" {
-    system = currentSystem;
-    nixpkgs = nixpkgs';
+  evalHead = pkgs.callPackage "${nixpkgs'}/ci/eval" {
+    runCommand = runCommandWithFeature;
   };
 
   supportsCuda = lib.hasSuffix "-linux";
@@ -129,17 +134,17 @@ let
 
   # TODO: optimize the value of chunkSize for the hydra machine
   baseline =
-    ci: withCuda:
-    (ci.eval {
+    eval: withCuda:
+    (eval {
       extraNixpkgsConfig = if withCuda then nixpkgsConfig else nixpkgsConfig // { cudaSupport = false; };
     }).baseline
       { evalSystems = if withCuda then supportedSystemsWithCuda else supportedSystems; };
 
   baselines = pkgs.linkFarm "baselines" {
-    headCuda = baseline ciHead true;
-    headNoCuda = baseline ciHead false;
-    mergeCuda = baseline ciMerge true;
-    mergeNoCuda = baseline ciMerge false;
+    headCuda = baseline evalHead true;
+    headNoCuda = baseline evalHead false;
+    mergeCuda = baseline evalMerge true;
+    mergeNoCuda = baseline evalMerge false;
   };
 
   # Taken from ci/eval/diff.nix
