@@ -91,10 +91,6 @@ in
     (onlyx86 "python3Packages.cuda-tile.gpuCheck")
     "python3Packages.nvidia-cutlass-dsl"
 
-    # Python / Misc
-    "python3Packages.numba-cuda"
-    (onlyx86 "python3Packages.numba-cuda.gpuCheck")
-
     # LLM
     "vllm"
   ];
@@ -111,10 +107,6 @@ in
     "python3Packages.cuda-tile"
     (onlyx86 "python3Packages.cuda-tile.gpuCheck")
     "python3Packages.nvidia-cutlass-dsl"
-
-    # Python / Misc
-    "python3Packages.numba-cuda"
-    (onlyx86 "python3Packages.numba-cuda.gpuCheck")
   ];
   "nixos-26.05-cuda" = common ++ [
     # Only adding it here as it is unavailable for CUDA 13.4
