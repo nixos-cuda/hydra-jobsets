@@ -22,6 +22,8 @@ let
     "cudaPackages_13_0.cudatoolkit"
     "cudaPackages_13_1.cudatoolkit"
     "cudaPackages_13_2.cudatoolkit"
+    "cudaPackages_13_3.cudatoolkit"
+    "cudaPackages_13_4.cudatoolkit"
 
     # Misc packages
     "blender"
@@ -48,11 +50,20 @@ let
     # Python / CUDA
     "python3Packages.cuda-bindings"
     (onlyx86 "python3Packages.cuda-bindings.gpuCheck")
+    "python3Packages.cuda-cccl"
+    (onlyx86 "python3Packages.cuda-cccl.gpuCheck")
+    "python3Packages.cuda-core"
+    (onlyx86 "python3Packages.cuda-core.gpuCheck")
     "python3Packages.cuda-pathfinder"
+    "python3Packages.cuda-tile"
+    (onlyx86 "python3Packages.cuda-tile.gpuCheck")
+    "python3Packages.nvidia-cutlass-dsl"
 
     # Python / Misc
     "python3Packages.cupy"
     "python3Packages.numba"
+    "python3Packages.numba-cuda"
+    (onlyx86 "python3Packages.numba-cuda.gpuCheck")
 
     # Python / Deep Learning
     "python3Packages.jax"
@@ -78,47 +89,9 @@ let
 in
 {
   nixos-unstable-cuda = common ++ [
-    # Other cudaPackages versions
-    "cudaPackages_13_3.cudatoolkit"
-    "cudaPackages_13_4.cudatoolkit"
-
-    # Python / CUDA
-    "python3Packages.cuda-cccl"
-    (onlyx86 "python3Packages.cuda-cccl.gpuCheck")
-    "python3Packages.cuda-core"
-    (onlyx86 "python3Packages.cuda-core.gpuCheck")
-    "python3Packages.cuda-tile"
-    (onlyx86 "python3Packages.cuda-tile.gpuCheck")
-    "python3Packages.nvidia-cutlass-dsl"
-
-    # Python / Misc
-    "python3Packages.numba-cuda"
-    (onlyx86 "python3Packages.numba-cuda.gpuCheck")
-
     # LLM
     "vllm"
   ];
   "nixos-26.11-cuda" = common ++ [
-    # Other cudaPackages versions
-    "cudaPackages_13_3.cudatoolkit"
-    "cudaPackages_13_4.cudatoolkit"
-
-    # Python / CUDA
-    "python3Packages.cuda-cccl"
-    (onlyx86 "python3Packages.cuda-cccl.gpuCheck")
-    "python3Packages.cuda-core"
-    (onlyx86 "python3Packages.cuda-core.gpuCheck")
-    "python3Packages.cuda-tile"
-    (onlyx86 "python3Packages.cuda-tile.gpuCheck")
-    "python3Packages.nvidia-cutlass-dsl"
-
-    # Python / Misc
-    "python3Packages.numba-cuda"
-    (onlyx86 "python3Packages.numba-cuda.gpuCheck")
-  ];
-  "nixos-26.05-cuda" = common ++ [
-    # Only adding it here as it is unavailable for CUDA 13.4
-    # TODO: re-enable when possible
-    "mistral-rs"
   ];
 }
