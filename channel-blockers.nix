@@ -7,6 +7,7 @@ let
     # cudaPackages
     "cudaPackages.cudatoolkit"
     "cudaPackages.cudnn"
+    "cudaPackages.cutlass"
     "cudaPackages.libcusolver"
     "cudaPackages.libcusolvermp"
     "cudaPackages.nvbandwidth"
@@ -57,7 +58,9 @@ let
     "python3Packages.cuda-pathfinder"
     "python3Packages.cuda-tile"
     (onlyx86 "python3Packages.cuda-tile.gpuCheck")
+    "python3Packages.nvidia-cutlass"
     "python3Packages.nvidia-cutlass-dsl"
+    "python3Packages.nvidia-cutlass-operators"
 
     # Python / Misc
     "python3Packages.cupy"
