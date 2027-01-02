@@ -25,6 +25,7 @@ let
     "cudaPackages_13_2.cudatoolkit"
     "cudaPackages_13_3.cudatoolkit"
     "cudaPackages_13_4.cudatoolkit"
+    "cudaPackages_13_5.cudatoolkit"
 
     # Misc packages
     "blender"
