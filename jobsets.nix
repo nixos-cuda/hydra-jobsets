@@ -14,7 +14,6 @@ let
 
   nixpkgsChannelNames = {
     unstable = "nixos-unstable-small";
-    "26.05" = "nixos-26.05-small";
     "26.11" = "nixos-26.11-small";
   };
 
@@ -55,11 +54,6 @@ let
         definitionFile = "cuda-tests.nix";
         nixpkgsRelease = "unstable";
       };
-      "cuda-gpu-checks-26.05" = {
-        description = "Run GPU Tests";
-        definitionFile = "cuda-tests.nix";
-        nixpkgsRelease = "26.05";
-      };
       "cuda-gpu-checks-26.11" = {
         description = "Run GPU Tests";
         definitionFile = "cuda-tests.nix";
@@ -71,11 +65,6 @@ let
         description = "All nixpkgs cudaSupport-sensitive packages";
         definitionFile = "cuda-packages.nix";
         nixpkgsRelease = "unstable";
-      };
-      "cuda-packages-26.05" = {
-        description = "All nixpkgs cudaSupport-sensitive packages";
-        definitionFile = "cuda-packages.nix";
-        nixpkgsRelease = "26.05";
       };
       "cuda-packages-26.11" = {
         description = "All nixpkgs cudaSupport-sensitive packages";
@@ -91,15 +80,6 @@ let
         extraInputs.channelName = {
           type = "string";
           value = "nixos-unstable-cuda";
-        };
-      };
-      "channel-26.05" = {
-        description = "Channel blockers";
-        definitionFile = "cuda-channel/default.nix";
-        nixpkgsRelease = "26.05";
-        extraInputs.channelName = {
-          type = "string";
-          value = "nixos-26.05-cuda";
         };
       };
       "channel-26.11" = {
